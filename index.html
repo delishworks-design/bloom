@@ -4257,8 +4257,8 @@ function openAvatarAdjust(){const src=D.p.avatar;if(!src)return;
  document.getElementById('adjReset').onclick=()=>{c.z=1;c.x=0;c.y=0;zs.value=100;apply()};
  document.getElementById('adjSave').onclick=()=>{D.p.avatarCrop={z:c.z||1,x:c.x||0,y:c.y||0};save();if(pLocked())paSet({a:D.p.avatar,c:D.p.avatarCrop});sheet();if(pLocked())mePartner();else me();toast('Photo saved')}}
 function series(k,n){return[...Array(n)].map((_,i)=>{const d=addD(today(),i-n+1);return{d,v:L(d)[k]}})}
-function line(k,n,max,col){const s=series(k,n),W=320,H=110,x=i=>20+i*(W-36)/(n-1||1),y=v=>H-14-(v/max)*(H-24);let pts='',dots='';s.forEach((p,i)=>{if(p.v!=null){pts+=(pts&&s[i-1]?.v!=null?'L':'M')+x(i)+' '+y(p.v);dots+=`<circle cx="${x(i)}" cy="${y(p.v)}" r="3" fill="${col}"/>`}});
- return s.some(p=>p.v!=null)?`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${k} over last ${n} days" style="overflow:visible"><line x1="20" x2="${W-16}" y1="${H-14}" y2="${H-14}" stroke="var(--line)"/><text x="8" y="${y(max)+3}" fill="var(--mut)" font-size="9.5">${max}</text><text x="8" y="${y(1)+3}" fill="var(--mut)" font-size="9.5">1</text><path d="${pts}" fill="none" stroke="${col}" stroke-width="2"/>${dots}<text x="20" y="${H-1}" fill="var(--mut)" font-size="9.5">${fmt(s[0].d)}</text><text x="${W-16}" y="${H-1}" text-anchor="end" fill="var(--mut)" font-size="9.5">${fmt(s[n-1].d)}</text></svg>`:'<p class="meta">No entries</p>'}
+function line(k,n,max,col){const s=series(k,n),W=320,H=110,x=i=>20+i*(W-36)/(n-1||1),cv=v=>Math.max(0,Math.min(max,+v||0)),y=v=>H-14-(cv(v)/max)*(H-24);let pts='',dots='';s.forEach((p,i)=>{if(p.v!=null){pts+=(pts&&s[i-1]?.v!=null?'L':'M')+x(i)+' '+y(p.v);dots+=`<circle cx="${x(i)}" cy="${y(p.v)}" r="3" fill="${col}"/>`}});
+ return s.some(p=>p.v!=null)?`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${k} over last ${n} days" style="overflow:hidden;display:block"><line x1="20" x2="${W-16}" y1="${H-14}" y2="${H-14}" stroke="var(--line)"/><text x="8" y="${y(max)+3}" fill="var(--mut)" font-size="9.5">${max}</text><text x="8" y="${y(1)+3}" fill="var(--mut)" font-size="9.5">1</text><path d="${pts}" fill="none" stroke="${col}" stroke-width="2"/>${dots}<text x="20" y="${H-1}" fill="var(--mut)" font-size="9.5">${fmt(s[0].d)}</text><text x="${W-16}" y="${H-1}" text-anchor="end" fill="var(--mut)" font-size="9.5">${fmt(s[n-1].d)}</text></svg>`:'<p class="meta">No entries</p>'}
 // @test-begin smart
 let smartFocusGoal=null;
 let smartFocusTimer=null;
@@ -8643,13 +8643,8 @@ function localSessionBoot(sess){
  let cached=null;try{cached=J(key(mail),null)}catch(e){}
  if(!cached||typeof cached!=='object')return false;
  user=mail;D=Object.assign(blank(),cached);loadRev(mail);applyTheme();restoreNav();shell();
-
- // load fresh reading BEFORE the first render so the Library shows real progress
- if(typeof isOffline!=='function'||!isOffline()){
-   (async()=>{try{const cl=await sbInit();if(cl&&sbUser)await sbAfterLogin(sbUser)}catch(e){}})();
- }else{
-   try{sbInit().then(()=>{if(sbUser)sbAfterLogin(sbUser)}).catch(()=>{})}catch(e){}
- }
+ // Do not init here. The boot path continues into sbInit/sbAfterLogin so a cached
+ // session still gets a fresh pull, rev update, realtime channel and cloud sync.
  try{startReconnectWatch()}catch(e){}
  return true}
 // @test-end boot
@@ -8681,12 +8676,12 @@ const s=getSession();
  setTimeout(()=>{try{if(!ST.get('bloom_lib_sync_v1')){migrateLibrary(D);ST.set('bloom_lib_sync_v1','1')}}catch(e){}},1200);
  // render the saved copy immediately, then validate connectivity in the background;
  // a slow or missing network must never gate the cached app on the login screen
- if(!(s&&String(s).indexOf('p:')===0)&&localSessionBoot(s))return;
+ const cachedBoot=!(s&&String(s).indexOf('p:')===0)&&localSessionBoot(s);
  // reachability probe: navigator.onLine lies in WebViews, and a stuck token-refresh loop
  // would strand the app on the login screen. Trust nothing but a real round-trip.
  const reachable=await probeNet();
  if(!(s&&String(s).indexOf('p:')===0)&&(isOffline()||!reachable)){
-  authView('in');
+  if(!cachedBoot)authView('in');
   try{splashSkip()}catch(e){}
   return;
  }
@@ -8709,9 +8704,9 @@ const s=getSession();
      try{ST.set(key(owner),JSON.stringify(doc))}catch(e){}if(!ownMode&&!ownLoading&&RO){D=Object.assign(blank(),doc);roHash=roHashOf(JSON.stringify(doc));shell()}}}catch(e){reportErr('boot.partner',e)}});
   return}
  await sbInit();
- if(sbUser&&!RO){try{await sbAfterLogin(sbUser);backfillMeals();setTimeout(()=>checkUpdate(false),1500);return}catch(e){reportErr('login.after',e)}}
- // no usable session: show the phone's saved copy before giving up
- if(localSessionBoot(s))return;
+ if(sbUser&&!RO){try{await sbAfterLogin(sbUser);backfillMeals();setTimeout(()=>checkUpdate(false),1500);return}catch(e){reportErr('login.after',e);try{startCloudSync()}catch(_){}}}
+ // a cached copy was already rendered; keep showing it instead of the login screen
+ if(cachedBoot)return;
  // no usable session -> account screen (offline mode is account holders only)
  authView('in')})();
 </script><div class="reader" id="reader" hidden aria-hidden="true"></div>
