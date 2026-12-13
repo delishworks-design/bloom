@@ -24,11 +24,17 @@ test('auth errors are not mistaken for network errors', () => {
   assert.equal(errText('Email not confirmed'), 'Confirm your email address first.');
 });
 
-test('isOffline follows navigator.onLine', () => {
+test('isOffline trusts a fresh probe over navigator.onLine', () => {
   const sandbox = load();
   assert.equal(sandbox.isOffline(), false);
+  // navigator.onLine alone does not prove offline (it lies in some WebViews)
   sandbox.navigator.onLine = false;
+  assert.equal(sandbox.isOffline(), false);
+  sandbox.ST.set('bloom_net', '0');
+  sandbox.ST.set('bloom_net_at', String(Date.now()));
   assert.equal(sandbox.isOffline(), true);
+  sandbox.ST.set('bloom_net', '1');
+  assert.equal(sandbox.isOffline(), false);
 });
 
 test('a stale offline flag is cleared by a successful probe', async () => {

@@ -8,6 +8,7 @@ const {
   smartPredictionHistory,
   smartCurrentCycle,
   smartCurrentCycleFromHistory,
+  smartCycleBasisText,
   smartHistoricalPhaseFor,
   smartPatternsFromLogs,
   smartPhaseInsight,
@@ -82,7 +83,35 @@ test('irregular cycle history shows a range and limited confidence', () => {
   assert.equal(prediction.max, 55);
   assert.equal(prediction.rangeStart, '2026-05-20');
   assert.equal(prediction.rangeEnd, '2026-06-16');
+  assert.equal(prediction.windowStart, '2026-05-20');
+  assert.equal(prediction.windowEnd, '2026-06-16');
+  assert.equal(prediction.nextWindowStart, '2026-05-20');
+  assert.equal(prediction.nextWindowEnd, '2026-06-16');
   assert.equal(prediction.confidence, 'Limited history');
+});
+
+test('an overdue variable cycle rolls the window to the next estimated window', () => {
+  const prediction = smartPredictionHistory(
+    ['2026-01-01', '2026-01-29', '2026-03-25', '2026-04-22'],
+    '2026-06-20'
+  );
+  const current = smartCurrentCycle(prediction, '2026-06-20');
+
+  assert.equal(prediction.expected, '2026-05-29');
+  assert.equal(prediction.daysLate, 22);
+  assert.equal(prediction.nextWindowStart, '2026-06-26');
+  assert.equal(prediction.nextWindowEnd, '2026-07-23');
+  assert.equal(current.state, 'overdue');
+  assert.equal(current.nextWindowStart, '2026-06-26');
+  assert.equal(current.nextWindowEnd, '2026-07-23');
+});
+
+test('cycle basis text explains the prediction window', () => {
+  const regular = smartPredictionHistory(starts, '2026-04-01');
+  const irregular = smartPredictionHistory(['2026-01-01', '2026-01-29', '2026-03-25', '2026-04-22'], '2026-04-26');
+  assert.equal(smartCycleBasisText(regular), 'Based on 3 completed cycles: 28 days each.');
+  assert.equal(smartCycleBasisText(irregular), 'Based on 3 completed cycles: 28\u201355 days (avg 37).');
+  assert.equal(smartCycleBasisText(null), '');
 });
 
 test('an overdue prediction does not wrap the cycle day', () => {
@@ -91,9 +120,19 @@ test('an overdue prediction does not wrap the cycle day', () => {
 
   assert.equal(prediction.expected, '2026-04-23');
   assert.equal(prediction.overdue, true);
+  assert.equal(prediction.daysLate, 8);
+  assert.equal(prediction.nextExpected, '2026-05-21');
+  assert.equal(prediction.windowStart, '2026-04-23');
+  assert.equal(prediction.windowEnd, '2026-04-23');
+  assert.equal(prediction.nextWindowStart, '2026-05-21');
+  assert.equal(prediction.nextWindowEnd, '2026-05-21');
   assert.equal(current.state, 'overdue');
   assert.equal(current.phase, null);
   assert.equal(current.cycleDay, null);
+  assert.equal(current.daysLate, 8);
+  assert.equal(current.nextExpected, '2026-05-21');
+  assert.equal(current.nextWindowStart, '2026-05-21');
+  assert.equal(current.nextWindowEnd, '2026-05-21');
 });
 
 test('sparse observations do not create a pattern', () => {
