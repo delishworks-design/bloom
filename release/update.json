@@ -1,8 +1,8 @@
 {
-  "versionCode": 207,
-  "versionName": "2.1.6",
-  "url": "https://github.com/delishworks-design/bloom/releases/download/v2.1.6/bloom-2.1.6.apk",
-  "sha256": "83065e4dbe96496016e4cc9eaa9e27034e1911a44732d1d54ea24f84897a846e",
-  "notes": "Real email-already-exists check, signup cleanup, steadier FAB, pastel app background, default-unchecked Remember me, and the latest UI fixes.",
+  "versionCode": 208,
+  "versionName": "2.1.7",
+  "url": "https://github.com/delishworks-design/bloom/releases/download/v2.1.7/bloom-2.1.7.apk",
+  "sha256": "3c34fe6e3f98e5a5df94c2e76480c1ae2f2768139ca1b1deb43f253fd7a4a588",
+  "notes": "Sync-safe journal merges, medicine tracker with reminders, prediction windows, journal drafts/tags, search, quiet hours, CSV export, and fixes for false-offline logins and cross-device loading.",
   "force": false
 }

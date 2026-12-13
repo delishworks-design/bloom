@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name">Bloom</string>
+    <string name="title_activity_main">Bloom</string>
+    <string name="package_name">com.kapetid.pos</string>
+    <string name="custom_url_scheme">com.kapetid.pos</string>
+    <string name="bloom_widget_tasks_desc">Today’s tasks</string>
+    <string name="bloom_widget_water_desc">Water and mood</string>
+</resources>

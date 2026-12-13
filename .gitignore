@@ -5,3 +5,10 @@ node_modules/
 .env.local
 .supabase/
 supabase/.temp/
+android/keystore.properties
+android/app/release.jks
+android/local.properties
+android/.gradle/
+android/**/build/
+android/app/src/main/assets/public/*
+!android/app/src/main/assets/public/.gitkeep
