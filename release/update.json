@@ -1,8 +1,8 @@
 {
-  "versionCode": 209,
-  "versionName": "2.1.8",
-  "url": "https://github.com/delishworks-design/bloom/releases/download/v2.1.8/bloom-2.1.8.apk",
-  "sha256": "690065aa75463190384d9a2429aae7ae12b5caa9549306d5b302efca406215db",
-  "notes": "Fixes v2.1.7 launcher icon (template icon leaked in) and restores original Capacitor config/plugin registration. Signed with the original Bloom key.",
+  "versionCode": 210,
+  "versionName": "2.1.9",
+  "url": "https://github.com/delishworks-design/bloom/releases/download/v2.1.9/bloom-2.1.9.apk",
+  "sha256": "b154d322647f41359d8a00766eabb3d8421ee7f84d22122282f60f6f0f098e7f",
+  "notes": "Critical fix: v2.1.7/v2.1.8 opened blank due to a syntax error in the continue-reading card. Also fixes the launcher icon and restores the original Capacitor config/plugin registration.",
   "force": false
 }
