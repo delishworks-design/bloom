@@ -2,13 +2,5 @@
  {
   "pkg": "@capacitor/local-notifications",
   "classpath": "com.capacitorjs.plugins.localnotifications.LocalNotificationsPlugin"
- },
- {
-  "pkg": "bloom",
-  "classpath": "com.delishworks.bloom.BloomWidgetPlugin"
- },
- {
-  "pkg": "bloom",
-  "classpath": "com.delishworks.bloom.BloomUpdaterPlugin"
  }
 ]

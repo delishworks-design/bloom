@@ -19,8 +19,8 @@ android {
         applicationId "com.delishworks.bloom"
         minSdk rootProject.ext.minSdkVersion
         targetSdk rootProject.ext.targetSdkVersion
-        versionCode 208
-        versionName "2.1.7"
+        versionCode 209
+        versionName "2.1.8"
     }
     buildTypes {
         release {

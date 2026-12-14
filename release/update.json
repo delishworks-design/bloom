@@ -1,8 +1,8 @@
 {
-  "versionCode": 208,
-  "versionName": "2.1.7",
-  "url": "https://github.com/delishworks-design/bloom/releases/download/v2.1.7/bloom-2.1.7.apk",
-  "sha256": "3c34fe6e3f98e5a5df94c2e76480c1ae2f2768139ca1b1deb43f253fd7a4a588",
-  "notes": "Sync-safe journal merges, medicine tracker with reminders, prediction windows, journal drafts/tags, search, quiet hours, CSV export, and fixes for false-offline logins and cross-device loading.",
+  "versionCode": 209,
+  "versionName": "2.1.8",
+  "url": "https://github.com/delishworks-design/bloom/releases/download/v2.1.8/bloom-2.1.8.apk",
+  "sha256": "690065aa75463190384d9a2429aae7ae12b5caa9549306d5b302efca406215db",
+  "notes": "Fixes v2.1.7 launcher icon (template icon leaked in) and restores original Capacitor config/plugin registration. Signed with the original Bloom key.",
   "force": false
 }
