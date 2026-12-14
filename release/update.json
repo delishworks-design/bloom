@@ -1,8 +1,8 @@
 {
-  "versionCode": 210,
-  "versionName": "2.1.9",
-  "url": "https://github.com/delishworks-design/bloom/releases/download/v2.1.9/bloom-2.1.9.apk",
-  "sha256": "b154d322647f41359d8a00766eabb3d8421ee7f84d22122282f60f6f0f098e7f",
-  "notes": "Critical fix: v2.1.7/v2.1.8 opened blank due to a syntax error in the continue-reading card. Also fixes the launcher icon and restores the original Capacitor config/plugin registration.",
+  "versionCode": 211,
+  "versionName": "2.1.10",
+  "url": "https://github.com/delishworks-design/bloom/releases/download/v2.1.10/bloom-2.1.10.apk",
+  "sha256": "c2104ec44f64f27520bcdd6a570bbdb02f419a3f4c43fecf10889615bd240416",
+  "notes": "Adds the missing SocialLogin plugin so Google sign-in works in-app (it was absent in the scaffolded 2.1.7-2.1.9 builds).",
   "force": false
 }
